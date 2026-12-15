@@ -362,23 +362,15 @@
     .row.is-active .row-go{transform:none}
   }
   @media (max-width:640px){
-    /* hero on phones: a poster cover. Full-screen photos flip as you scroll, the name runs huge across the
-       bottom, the category sits above it in Bodoni */
-    .hero-sticky{background:#0E0F12}
-    .flip-frame{left:0;top:0;width:100%;height:100%;aspect-ratio:auto;translate:none;box-shadow:none}
-    .flip-frame::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 44%,rgba(0,0,0,.84) 100%)}
-    .hero .hero-name,.hero[data-name] .hero-name{inset:auto 0 auto 0;top:auto;bottom:48px;padding:0 var(--pad);flex-direction:column;align-items:flex-start;text-align:left;color:#F4F1EA;mix-blend-mode:normal}
-    .hero[data-name] .hero-name h1{display:block;width:auto;writing-mode:horizontal-tb;rotate:none;font-size:16vw;line-height:.94;letter-spacing:-.02em;white-space:normal;margin-left:-.03em}
+    /* hero on phones: no photo. A quiet paper intro (name + one line) that flows straight into Work */
+    .hero{height:auto}
+    .hero-sticky{position:relative;height:auto;min-height:0;padding:128px var(--pad) 0}
+    .flip-frame,.hero-hud,.hero-progress{display:none}
+    .hero .hero-name,.hero[data-name] .hero-name{position:static;inset:auto;display:block;text-align:left;color:var(--ink);mix-blend-mode:normal}
+    .hero[data-name] .hero-name h1{display:block;width:auto;writing-mode:horizontal-tb;rotate:none;font-size:19vw;line-height:.95;letter-spacing:-.025em;white-space:normal;margin-left:-.04em}
     .hero[data-name] .hero-name br{display:inline}
     .hero[data-name] .hero-name span+br+span{margin:0}
-    .hero[data-name] .hero-name .sub{display:none}
-    .hero-hud{top:auto;bottom:calc(48px + 30vw + 18px);grid-template-columns:1fr;padding-top:0;padding-bottom:0;color:#F4F1EA;mix-blend-mode:normal}
-    .hero-hud>span:first-child,.ruler{display:none}
-    .hero-hud .r{justify-self:stretch;display:flex;justify-content:space-between;align-items:baseline;text-align:left}
-    .hero-hud .r br{display:none}
-    .hero-hud .flip-cat{font-size:26px}
-    #flipNum{color:var(--accent-light)}
-    .hero-progress{display:block}
+    .hero[data-name] .hero-name .sub{display:block;margin:26px 0 0 .04em;padding-top:16px;border-top:1px solid var(--line);font-family:var(--sans);font-size:11.5px;line-height:1.5;letter-spacing:.16em;text-transform:uppercase;text-wrap:balance;color:var(--muted)}
     /* sections: tighter rhythm, bigger touch targets, edge-to-edge portrait */
     .h2{font-size:clamp(38px,10.5vw,54px)}
     .work{padding:72px 0 64px}
@@ -764,20 +756,27 @@
     document.body.insertAdjacentHTML('beforeend', `<div class="try"><div><b>Name</b>${link('name', 'center', 'Centered')}${link('name', 'split', 'Split')}${link('name', 'caption', 'Caption')}${link('name', 'edge', 'Edge')}</div><div><b>Order</b>${link('order', 'category', 'By category')}${link('order', 'mixed', 'Mixed')}${link('order', 'shuffle', 'Shuffled')}</div></div>`);
   }
   const heroImg = stack.querySelector('img');
+  const phoneMQ = matchMedia('(max-width: 640px)');
   const flips = pool.map((p, k) => {
     const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.cat = p.cat;
-    if (k < 3) im.src = p.src; else im.dataset.src = p.src;          // first few now, the rest once the page has loaded
+    if (k < 3 && !phoneMQ.matches) im.src = p.src; else im.dataset.src = p.src;   // first few now, the rest once the page has loaded (never on phones)
     stack.insertBefore(im, heroImg); return im;
   });
   flips.push(heroImg);                                              // always lands on the hero shot
-  const loadRest = () => flips.forEach(im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } });
+  const loadRest = () => { if (!phoneMQ.matches) flips.forEach(im => { if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } }); };
   if (document.readyState === 'complete') loadRest(); else addEventListener('load', loadRest);
+  phoneMQ.addEventListener('change', loadRest);   // phone rotated / window widened past 640px
   const ready = im => im.complete && im.naturalWidth > 0;
   let flipCur = flips.length - 1;
-  const phoneMQ = matchMedia('(max-width: 640px)');
   const navBrand = $('.brand');
   const easeIO = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   function applyHero(){
+    if (phoneMQ.matches) {
+      flipFrame.style.transform = nav.style.transform = nav.style.opacity = $('.hero-name').style.opacity = '';
+      nav.classList.remove('on-photo', 'tucked');
+      navBrand.style.opacity = $('.hero-name h1').getBoundingClientRect().bottom > 64 ? '0' : '';   // the big intro name stands in for the nav name
+      return;
+    }
     const r = hero.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
     // photos flip over the first 85% of the scroll, then it holds on the hero shot
