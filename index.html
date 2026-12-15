@@ -34,7 +34,8 @@
 <style>
   :root{
     --paper:#F6F4EF; --paper-2:#ECE8E0; --white:#FBFAF7;
-    --ink:#16181D; --ink-2:#4A4D55; --muted:#8F8A81;
+    --ink:#16181D; --ink-2:#4A4D55; --muted:#706B62;   /* muted = 4.8:1 on paper */
+    --err:#A3392B;
     --line:rgba(22,24,29,.12); --accent:#2B3D5C;
     --sans:'Newsreader',Georgia,'Times New Roman',serif;
     --serif:'Instrument Serif',Georgia,'Times New Roman',serif;
@@ -48,6 +49,10 @@
   a{color:inherit;text-decoration:none}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
   ::selection{background:var(--accent);color:var(--white)}
+  :root{scrollbar-color:rgba(22,24,29,.32) transparent;accent-color:var(--ink)}
+  a{text-underline-offset:.2em}
+  .h2,.lead,.gv-title,.faq-q .q,.row-title{text-wrap:balance}
+  p{text-wrap:pretty}
   :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .wrap{max-width:1560px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
   /* display type: editorial serif for names and headlines */
@@ -65,7 +70,8 @@
   /* ---------- NAV ---------- */
   .nav{position:fixed;top:0;left:0;right:0;z-index:60;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px var(--pad);border-bottom:1px solid transparent;transition:background .5s,border-color .5s,backdrop-filter .5s}
   .nav.scrolled{background:rgba(246,244,239,.8);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom-color:var(--line)}
-  .brand{font-size:23px;letter-spacing:-.01em;justify-self:start}
+  .brand{font-size:23px;letter-spacing:-.01em;transition:opacity .3s;justify-self:start}
+  .nav.menu-open .brand{opacity:1!important}   /* the menu always shows the name, even over the hero */
   .nav-links{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:rgba(251,250,247,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
   .nav-links a{padding:6px 15px;border-radius:999px;font-size:14px;color:var(--ink-2);transition:color .3s,background .3s}
   .nav-links a:hover{color:var(--ink)}
@@ -78,7 +84,6 @@
   .menu.open a{transform:none;opacity:1;transition-delay:calc(.08s + var(--i)*.06s)}
   .menu-foot{display:none;flex-direction:column;gap:6px;margin-top:30px;font-size:15px;color:var(--muted)}
   .menu .menu-foot a{font-size:15px;line-height:1.5;letter-spacing:0;border:0;transform:none;opacity:1}
-  .menu a small{font-size:14px;letter-spacing:0;color:var(--muted);font-feature-settings:"tnum" 1}
 
   /* ---------- HERO: scroll flipbook — photos flip as you scroll, frame grows to full-bleed ---------- */
   .hero{position:relative;height:280vh;background:var(--paper)}
@@ -115,6 +120,13 @@
   .try a.on{background:var(--ink);color:var(--white);border-color:var(--ink)}
   .hero-hud{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;padding:18px var(--pad);color:#fff;mix-blend-mode:difference;pointer-events:none}
   .hero-hud .r{justify-self:end;text-align:right}
+  /* phone-only shortcuts in Contact */
+  .quick{display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:-6px}
+  .quick a{display:flex;flex-direction:column;gap:6px;padding:14px;min-width:0;border:1px solid var(--ink);border-radius:2px;transition:background .3s,color .3s}
+  .quick a:active{background:var(--ink);color:var(--white)}
+  .quick b{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1}
+  .quick span{font-size:12px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .quick a:active span{color:inherit}
   .ruler{position:relative;width:min(320px,40vw);height:14px;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 10px) 0 100%/100% 6px no-repeat}
   .ruler i{position:absolute;left:0;bottom:0;width:1.5px;height:14px;background:currentColor}
   .flip-cat{font-family:var(--serif);font-style:italic;font-size:clamp(22px,2vw,30px);line-height:1}
@@ -124,7 +136,6 @@
 
   /* ---------- SECTION SHELL ---------- */
   section{position:relative}
-  .eb{display:block;font-size:15px;color:var(--muted);margin-bottom:16px}
   .h2{font-size:clamp(48px,6.6vw,112px);line-height:.98;letter-spacing:-.025em}
 
   /* ---------- WORK: index + still preview ---------- */
@@ -133,7 +144,7 @@
   .sec-head p{color:var(--ink-2);max-width:36ch}
   .work-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(32px,5vw,90px);align-items:start}
   .index{list-style:none;border-top:1px solid var(--ink)}
-  .row{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:start;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);transition:padding .6s var(--ease),opacity .45s}
+  .row{width:100%;display:grid;grid-template-columns:52px 1fr auto;align-items:start;gap:16px;padding:20px 0;border-bottom:1px solid var(--line);transition:opacity .45s}
   .row-n{color:var(--muted);padding-top:.9em}
   .row-title{display:block;font-size:clamp(40px,4.8vw,80px);line-height:1;letter-spacing:-.02em;transform-origin:0 70%;transition:transform .6s var(--ease)}
   .row-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
@@ -142,7 +153,7 @@
   .row-go{color:var(--muted);padding-top:.9em;transition:color .3s,transform .5s var(--ease)}
   .row-thumb{display:none}
   .index.has-active .row{opacity:.38}
-  .index .row.is-active{opacity:1;padding:34px 0}
+  .index .row.is-active{opacity:1}
   .row.is-active .row-title{transform:scale(1.07)}
   .row.is-active .row-more{grid-template-rows:1fr}
   .row.is-active .row-go{color:var(--ink);transform:translateX(4px)}
@@ -169,8 +180,7 @@
   .faq-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,7vw,120px)}
   .faq-list{border-top:1px solid var(--ink)}
   .faq-item{border-bottom:1px solid var(--line)}
-  .faq-q{width:100%;display:grid;grid-template-columns:44px 1fr 28px;align-items:center;gap:12px;padding:22px 0}
-  .faq-q .n{color:var(--muted)}
+  .faq-q{width:100%;display:grid;grid-template-columns:1fr 28px;align-items:center;gap:12px;padding:22px 0}
   .faq-q .q{font-size:clamp(22px,2vw,30px);line-height:1.2;letter-spacing:-.005em}
   .faq-ico{width:28px;height:28px;border:1px solid var(--line);border-radius:50%;position:relative;transition:background .3s,border-color .3s}
   .faq-ico::before,.faq-ico::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1px;background:var(--ink);transition:transform .5s var(--ease)}
@@ -181,7 +191,7 @@
   .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
   .faq-item.open .faq-a{grid-template-rows:1fr}
   .faq-a>div{overflow:hidden}
-  .faq-a p{padding:0 0 24px 56px;color:var(--ink-2);max-width:58ch}
+  .faq-a p{padding:0 40px 24px 0;color:var(--ink-2);max-width:58ch}
 
   /* ---------- CONTACT ---------- */
   .contact{padding:clamp(70px,11vh,120px) 0 clamp(80px,12vh,130px);border-top:1px solid var(--ink)}
@@ -195,18 +205,22 @@
   .info a:hover{background-size:100% 1px}
   form{display:grid;gap:26px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .field label{display:block;font-size:14px;color:var(--muted);margin-bottom:2px}
+  .field label{display:block;font-size:14px;color:var(--ink-2);margin-bottom:2px}
   .field input,.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(22,24,29,.25);border-radius:0;color:var(--ink);font:inherit;font-size:18px;letter-spacing:-.01em;padding:10px 0;transition:border-color .3s;-webkit-appearance:none;appearance:none}
   .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2316181D' stroke-width='1.2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 2px center;padding-right:24px}
   .field textarea{resize:vertical;min-height:96px}
   .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--ink)}
-  .field input::placeholder,.field textarea::placeholder{color:#b2ada4}
+  .field input::placeholder,.field textarea::placeholder{color:var(--muted);opacity:1}
+  .field input,.field textarea{caret-color:var(--accent)}
+  .field input[aria-invalid="true"]{border-color:var(--err)}
+  .field-err{font-size:13px;line-height:1.4;color:var(--err);margin-top:6px}
+  .field-err:empty{display:none}
   .form-foot{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
   .submit{display:inline-flex;align-items:center;gap:14px;background:var(--ink);color:var(--white);border-radius:2px;padding:16px 26px;font-size:15px;letter-spacing:-.01em;transition:background .3s}
   .submit:hover{background:var(--accent)}
   .submit:disabled{opacity:.6;cursor:default}
   .form-status{font-size:14px;line-height:1.5;color:var(--ink-2)}
-  .form-status.ok{color:#2f6b3b}.form-status.err{color:#a3392b}
+  .form-status.ok{color:#2f6b3b}.form-status.err{color:var(--err)}
 
   /* ---------- FOOTER ---------- */
   .foot{border-top:1px solid var(--line);padding:22px 0 26px;color:var(--ink-2)}
@@ -261,6 +275,7 @@
   .lb-top,.lb-bot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px var(--pad);color:var(--ink-2)}
   .lb-top{top:0}.lb-bot{bottom:0}
   .lb-nav{display:flex;gap:8px}
+  .lb-nav .pill{display:grid;place-items:center;width:44px;height:44px;padding:0}
 
   /* ---------- RESPONSIVE ---------- */
   @media (max-width:960px){
@@ -274,44 +289,48 @@
   @media (hover:none),(max-width:960px){
     .work-grid{grid-template-columns:1fr}
     .still{display:none}
-    /* touch: the six categories become a swipeable row of big photo cards */
-    .index{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-      margin:0 calc(var(--pad) * -1);padding:0 var(--pad) 2px;scroll-padding:0 var(--pad);border-top:0}
-    .index::-webkit-scrollbar{display:none}
-    .index>li{flex:0 0 min(78%,420px);scroll-snap-align:start}
-    .row{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;border:0}
-    .row-thumb{display:block;order:-1;aspect-ratio:4/5;margin-bottom:14px}
-    .row-thumb img{width:100%;height:100%;object-fit:cover}
-    .row-n{padding:0 0 2px;font-size:14px}
-    .row-title{font-size:clamp(34px,9vw,44px);line-height:1.05}
+    /* touch: the six categories become stacked photo cards, title set on the photo */
+    .index{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:0}
+    .row{position:relative;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;aspect-ratio:4/3;padding:16px 18px;border:0;overflow:hidden;color:#fff;isolation:isolate}
+    .row-thumb{display:block;position:absolute;inset:0;z-index:-1;background:var(--paper-2)}
+    .row-thumb img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+    .row-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 50%,rgba(0,0,0,.62) 100%)}
+    .row:active .row-thumb img{transform:scale(1.04)}
+    .row-n{grid-area:1/1;padding:0;font-size:14px;color:rgba(255,255,255,.85)}
+    .row-go{display:block;grid-area:1/2;padding:0;color:#fff}
+    .row-main{grid-area:3/1/4/3}
+    .row-title{font-size:clamp(38px,10.5vw,56px);line-height:1;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.25)}
     .row-more{grid-template-rows:1fr}
-    .row-sub{padding-top:2px;font-size:15px}
-    .row-go{display:none}
-    .index.has-active .row,.index .row.is-active{opacity:1;padding:0}
+    .row-sub{padding-top:4px;font-size:15px;color:rgba(255,255,255,.85)}
+    .index.has-active .row,.index .row.is-active{opacity:1;padding:16px 18px}
     .row.is-active .row-title{transform:none}
-    .index-bar{display:block;position:relative;height:2px;margin-top:22px;background:var(--line);overflow:hidden}
-    .index-bar i{position:absolute;top:0;bottom:0;left:0;width:30%;background:var(--ink)}
+    .row.is-active .row-go{transform:none}
   }
   @media (max-width:640px){
-    /* hero: portrait-shaped frame on phones */
-    .flip-frame{width:78vw;aspect-ratio:4/5}
-    .hero[data-name="caption"] .hero-name{top:calc(50% + 48.75vw + 18px)}
-    .hero[data-name="split"] .hero-name h1{flex-direction:column;justify-content:center;gap:calc(97.5vw + 10px);font-size:clamp(40px,12vw,60px)}
+    /* hero on phones: big stacked name, an edge-to-edge horizontal band of photos that flip as you scroll,
+       then the last shot opens up to fill the screen */
+    .flip-frame{width:100vw;aspect-ratio:3/2;top:61%;box-shadow:none}
+    .hero .hero-name,.hero[data-name] .hero-name{inset:auto 0 auto 0;top:auto;bottom:calc(39% + 33.34vw + 18px);padding:0 var(--pad);flex-direction:column;align-items:flex-start;text-align:left;color:var(--ink);mix-blend-mode:normal}
+    .hero[data-name] .hero-name h1{display:block;width:auto;writing-mode:horizontal-tb;rotate:none;font-size:clamp(60px,18vw,88px);line-height:.88;letter-spacing:-.03em;white-space:normal}
+    .hero[data-name] .hero-name br{display:inline}
+    .hero[data-name] .hero-name span+br+span{margin:0}
+    .hero[data-name] .hero-name .sub{display:block;font-family:var(--sans);font-style:normal;font-size:15px;letter-spacing:0;line-height:1.4;color:var(--ink-2);margin-top:14px}
+    .hero-hud{top:calc(61% + 33.34vw + 12px);bottom:auto;grid-template-columns:1fr auto;align-items:start;padding-top:0}
     .ruler{display:none}
-    .hero-hud{grid-template-columns:1fr 1fr}
     /* sections: tighter rhythm, bigger touch targets, edge-to-edge portrait */
     .h2{font-size:clamp(42px,11.5vw,58px)}
     .work{padding:72px 0 64px}
+    .index{grid-template-columns:1fr}
+    .row{aspect-ratio:5/4}
     .sec-head{grid-template-columns:1fr;margin-bottom:28px}
     .about{padding:64px 0}
     .portrait{max-width:none;margin:0 calc(var(--pad) * -1)}
     .lead{font-size:22px}
     .faq{padding:24px 0 72px}
-    .faq-q{grid-template-columns:30px 1fr 28px}
-    .faq-a p{padding-left:42px}
     .contact{padding:64px 0 72px}
     .row2{grid-template-columns:1fr}
-    .info div{grid-template-columns:96px 1fr}
+    .info{display:none}
+    .quick{display:grid}
     .form-foot{flex-direction:column;align-items:stretch}
     .submit{justify-content:center;padding:17px 22px}
     .foot-row{grid-template-columns:1fr;text-align:left}
@@ -342,10 +361,10 @@
   <button class="nav-toggle meta" id="navToggle" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
 </header>
 <div class="menu" id="menu" aria-hidden="true">
-  <a href="#work" style="--i:0">Work <small>01</small></a>
-  <a href="#about" style="--i:1">About <small>02</small></a>
-  <a href="#faq" style="--i:2">FAQ <small>03</small></a>
-  <a href="#contact" style="--i:3">Contact <small>04</small></a>
+  <a href="#work" style="--i:0">Work</a>
+  <a href="#about" style="--i:1">About</a>
+  <a href="#faq" style="--i:2">FAQ</a>
+  <a href="#contact" style="--i:3">Contact</a>
   <div class="menu-foot"><a href="mailto:mtomam01@gmail.com">mtomam01@gmail.com</a><a href="https://instagram.com/murakawatoma" target="_blank" rel="noopener">@murakawatoma</a></div>
 </div>
 
@@ -358,7 +377,7 @@
     </div></div>
     <div class="hero-name"><h1 class="intro"><span>Toma</span><br><span>Murakawa</span><em class="sub">Photographer — Stanford, California</em></h1></div>
     <div class="hero-hud meta intro">
-      <span>Stanford, California<br>Photographer on commission</span>
+      <span>Scroll to flip through ↓</span>
       <span class="ruler" aria-hidden="true"><i id="flipNeedle"></i></span>
       <span class="r"><span class="flip-cat" id="flipCat">Stanford</span><br><span id="flipNum">Scroll ↓</span></span>
     </div>
@@ -369,7 +388,7 @@
 <section class="work" id="work">
   <div class="wrap">
     <div class="sec-head">
-      <div><span class="eb meta rv">Selected work</span><h2 class="h2 rv">Six mediums.</h2></div>
+      <div><h2 class="h2 rv">Six mediums.</h2></div>
       <p class="rv">Each category opens a full gallery — the complete set, shot on location across the Bay Area and beyond.</p>
     </div>
     <div class="work-grid">
@@ -435,7 +454,6 @@
       <div class="ph">your-portrait.jpg</div>
     </figure>
     <div>
-      <span class="eb meta rv">About</span>
       <h2 class="h2 rv">Student athlete and photographer.</h2>
       <p class="lead rv">I'm Toma — a photographer based in Stanford, CA, working with students, event organizers, and athletes across the Bay Area.</p>
       <p class="body rv">While I primarily work with portraits, I am open to shooting anything. Feel free to look through my work and contact me with any questions or ideas.</p>
@@ -452,22 +470,22 @@
 <!-- FAQ -->
 <section class="faq" id="faq">
   <div class="wrap faq-grid">
-    <div><span class="eb meta rv">Good to know</span><h2 class="h2 rv">A few quick answers.</h2></div>
+    <div><h2 class="h2 rv">A few quick answers.</h2></div>
     <div class="faq-list rv">
       <div class="faq-item">
-        <button class="faq-q" aria-expanded="false"><span class="meta n">01</span><span class="q">How do I book a session?</span><span class="faq-ico" aria-hidden="true"></span></button>
+        <button class="faq-q" aria-expanded="false"><span class="q">How do I book a session?</span><span class="faq-ico" aria-hidden="true"></span></button>
         <div class="faq-a"><div><p>Send a note through the contact form below, or email me directly. I'll get back to you with availability and the next steps.</p></div></div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" aria-expanded="false"><span class="meta n">02</span><span class="q">Where are you based, and do you travel?</span><span class="faq-ico" aria-hidden="true"></span></button>
+        <button class="faq-q" aria-expanded="false"><span class="q">Where are you based, and do you travel?</span><span class="faq-ico" aria-hidden="true"></span></button>
         <div class="faq-a"><div><p>I'm based in Stanford and shoot throughout the Bay Area. For projects farther out, just ask — travel is usually no problem.</p></div></div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" aria-expanded="false"><span class="meta n">03</span><span class="q">When will I get my photos?</span><span class="faq-ico" aria-hidden="true"></span></button>
+        <button class="faq-q" aria-expanded="false"><span class="q">When will I get my photos?</span><span class="faq-ico" aria-hidden="true"></span></button>
         <div class="faq-a"><div><p>Edited galleries are typically ready within about two weeks, with a few preview frames sooner.</p></div></div>
       </div>
       <div class="faq-item">
-        <button class="faq-q" aria-expanded="false"><span class="meta n">04</span><span class="q">What is your pricing?</span><span class="faq-ico" aria-hidden="true"></span></button>
+        <button class="faq-q" aria-expanded="false"><span class="q">What is your pricing?</span><span class="faq-ico" aria-hidden="true"></span></button>
         <div class="faq-a"><div><p>Pricing is determined on distance, number of people in the shoot, amount of time, and a few other factors. Contact me for more information!</p></div></div>
       </div>
     </div>
@@ -477,7 +495,6 @@
 <!-- CONTACT -->
 <section class="contact" id="contact">
   <div class="wrap">
-    <span class="eb meta rv">Contact</span>
     <h2 class="h2 rv">Let's plan your shoot.</h2>
     <div class="contact-grid">
       <div class="rv">
@@ -487,11 +504,15 @@
           <div><dt class="meta">Instagram</dt><dd><a href="https://instagram.com/murakawatoma" target="_blank" rel="noopener">@murakawatoma</a></dd></div>
           <div><dt class="meta">Based in</dt><dd>Stanford, California</dd></div>
         </dl>
+        <div class="quick">
+          <a href="mailto:mtomam01@gmail.com"><b>Email →</b><span>mtomam01@gmail.com</span></a>
+          <a href="https://instagram.com/murakawatoma" target="_blank" rel="noopener"><b>DM →</b><span>@murakawatoma</span></a>
+        </div>
       </div>
       <form id="inqForm" class="rv" novalidate>
         <div class="row2">
-          <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" placeholder="Your name" autocomplete="name" required></div>
-          <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="you@email.com" autocomplete="email" required></div>
+          <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" placeholder="Your name" autocomplete="name" required aria-describedby="err-name"><p class="field-err" id="err-name"></p></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="you@email.com" autocomplete="email" required aria-describedby="err-email"><p class="field-err" id="err-email"></p></div>
         </div>
         <div class="row2">
           <div class="field"><label for="f-type">Session type</label>
@@ -539,10 +560,10 @@
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-top"><span class="meta" id="lbTitle"></span><button class="pill" id="lbClose">Close</button></div>
   <figure class="lb-fig">
-    <img id="lbImg" src="" alt="">
+    <img id="lbImg" alt="">
     <figcaption class="lb-shot" id="lbShot" aria-live="polite"><span class="lb-cam" id="lbCam"></span><span class="lb-set" id="lbSet"></span></figcaption>
   </figure>
-  <div class="lb-bot"><span></span><span class="lb-nav"><button class="pill" id="lbPrev" aria-label="Previous">←</button><button class="pill" id="lbNext" aria-label="Next">→</button></span></div>
+  <div class="lb-bot"><span></span><span class="lb-nav"><button class="pill" id="lbPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pill" id="lbNext" aria-label="Next photo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
@@ -686,6 +707,8 @@
   if (document.readyState === 'complete') loadRest(); else addEventListener('load', loadRest);
   const ready = im => im.complete && im.naturalWidth > 0;
   let flipCur = flips.length - 1;
+  const phoneMQ = matchMedia('(max-width: 640px)');
+  const navBrand = $('.brand');
   const easeIO = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   function applyHero(){
     const r = hero.getBoundingClientRect();
@@ -699,12 +722,17 @@
       $('#flipCat').textContent = flips[i].dataset.cat;
       $('#flipNum').textContent = pad2(i + 1) + ' / ' + flips.length;
     }
-    // the frame grows to fill the screen
-    const full = Math.max(sticky.offsetWidth / flipFrame.offsetWidth, sticky.offsetHeight / flipFrame.offsetHeight) * 1.01;
-    const g = easeIO(Math.min(1, Math.max(0, (p - .12) / .88)));
+    // the frame grows to fill the screen (on phones only at the very end, so the flipping photos stay uncropped)
+    const H = sticky.offsetHeight, cy = flipFrame.offsetTop;
+    const full = Math.max(sticky.offsetWidth / flipFrame.offsetWidth, 2 * Math.max(cy, H - cy) / flipFrame.offsetHeight) * 1.01;
+    const onPhone = phoneMQ.matches;
+    const g = easeIO(Math.min(1, Math.max(0, onPhone ? (p - .85) / .15 : (p - .12) / .88)));
     flipFrame.style.transform = `scale(${(1 + (full - 1) * g).toFixed(4)})`;
     $('#flipNeedle').style.left = (p * 100).toFixed(2) + '%';
-    if (NAME_STYLE === 'caption') $('.hero-name').style.opacity = Math.max(0, 1 - g * 4).toFixed(3);
+    const fade = Math.max(0, 1 - g * 4).toFixed(3);
+    if (NAME_STYLE === 'caption' || onPhone) $('.hero-name').style.opacity = fade; else $('.hero-name').style.opacity = '';
+    $('.hero-hud').style.opacity = onPhone ? fade : '';
+    navBrand.style.opacity = onPhone && r.bottom > 0 ? (1 - fade).toFixed(3) : '';   // phones: the big name stands in for the nav name until it fades
   }
   if (reduce) hero.classList.add('static');
   else {
@@ -716,7 +744,8 @@
   }
   if (MOTION) {
     M.animate('#flipFrame', {opacity: [0, 1]}, {duration: .6, delay: .15});
-    M.animate('#flipStack', {clipPath: ['inset(50% 0% 50% 0%)', 'inset(0% 0% 0% 0%)']}, {duration: 1.4, delay: .15, ease: SHUT});
+    M.animate('#flipStack', {clipPath: ['inset(50% 0% 50% 0%)', 'inset(0% 0% 0% 0%)']}, {duration: 1.4, delay: .15, ease: SHUT})
+      .then(() => { stack.style.clipPath = ''; });                    // drop the leftover clip so it can't fight the scale-up
     M.animate('.hero-name h1', {opacity: [0, 1], y: [30, 0]}, {duration: 1.1, delay: .5, ease: EASE});
     M.animate('.hero-hud', {opacity: [0, 1]}, {duration: 1, delay: .9});
   }
@@ -724,7 +753,7 @@
   /* ================= REVEALS ================= */
   if (MOTION) {
     M.inView('.rv', el => {
-      M.animate(el, {opacity: [0, 1], y: [28, 0]}, {duration: 1.1, delay: parseFloat(el.dataset.d || 0), ease: EASE});
+      M.animate(el, {opacity: [0, 1], y: [14, 0]}, {duration: .8, delay: parseFloat(el.dataset.d || 0), ease: EASE});
     }, {margin: '0px 0px -10% 0px'});
   }
 
@@ -783,7 +812,8 @@
       }
       cl.rowVar = Array.from({length: T.length + 2}, () => rand(.86, 1.14));
       const narrow = W < 600;
-      T.forEach(t => { t.k = rand(narrow ? .93 : .86, 1); t.jx = rand(-1, 1) * (narrow ? .5 : 1); t.jy = rand(-1, 1) * (narrow ? .5 : 1); if (narrow) { t.rot = +(t.rot / 2).toFixed(2); t.el.style.setProperty('--rot', t.rot + 'deg'); } });
+      // phones get clean, even rows (the scattered tilt reads as messy at this size)
+      T.forEach(t => { t.k = narrow ? 1 : rand(.86, 1); t.jx = narrow ? 0 : rand(-1, 1); t.jy = narrow ? 0 : rand(-1, 1); if (narrow) { t.rot = 0; t.el.style.setProperty('--rot', '0deg'); } });
     }
     const slotR = s => s.length === 1 ? s[0].r : 1 / (1 / s[0].r + 1 / s[1].r);
     const build = base => {
@@ -1073,6 +1103,18 @@
     else if (menu.classList.contains('open') && e.key === 'Escape') setMenu(false);
   });
 
+  /* ================= FOCUS: Tab stays inside whichever layer is open ================= */
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const root = lb.classList.contains('open') ? lb : !gv.hidden ? gv : menu.classList.contains('open') ? [toggle, ...$$('a', menu)] : null;
+    if (!root) return;
+    const items = (Array.isArray(root) ? root : $$('a[href],button:not([disabled]),[tabindex="0"]', root)).filter(el => el.getClientRects().length);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], at = document.activeElement, inside = items.includes(at);
+    if (e.shiftKey && (at === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (at === last || !inside)) { e.preventDefault(); first.focus(); }
+  });
+
   /* ================= FAQ ================= */
   $$('.faq-q').forEach(q => q.addEventListener('click', () => {
     const open = q.parentElement.classList.toggle('open');
@@ -1082,11 +1124,29 @@
   /* ================= INQUIRY → Web3Forms (unchanged) ================= */
   const WEB3FORMS_KEY = 'e21790a2-f098-4c89-8f32-5c4c936f8d8d';
   const inqForm = $('#inqForm'), inqBtn = $('#inqBtn'), inqLbl = inqBtn.querySelector('.lbl'), inqStatus = $('#formStatus');
+  // inline validation: shown on submit, then kept up to date as the visitor fixes each field
+  const RULES = [
+    ['f-name', 'err-name', x => x ? '' : 'Add your name so I know who to reply to.'],
+    ['f-email', 'err-email', x => !x ? 'Add an email so I can get back to you.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) ? '' : 'That email looks incomplete. Check for a typo.']
+  ];
+  let tried = false;
+  function validate(focusFirst){
+    tried = true; let first = null;
+    RULES.forEach(([id, eid, check]) => {
+      const el = document.getElementById(id), msg = check((el.value || '').trim());
+      document.getElementById(eid).textContent = msg;
+      el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg && !first) first = el;
+    });
+    if (first && focusFirst) first.focus();
+    return !first;
+  }
+  RULES.forEach(([id]) => document.getElementById(id).addEventListener('input', () => { if (tried) validate(false); }));
   inqForm.addEventListener('submit', async ev => {
     ev.preventDefault();
     const v = id => (document.getElementById(id).value || '').trim();
     if ($('#botcheck').checked) return;
-    if (!v('f-name') || !v('f-email')) { inqStatus.textContent = 'Please add your name and email.'; inqStatus.className = 'form-status err'; return; }
+    if (!validate(true)) { inqStatus.textContent = ''; inqStatus.className = 'form-status'; return; }
     const label = inqLbl.textContent;
     inqBtn.disabled = true; inqLbl.textContent = 'Sending…';
     inqStatus.textContent = ''; inqStatus.className = 'form-status';
@@ -1099,7 +1159,7 @@
     try {
       const res = await fetch('https://api.web3forms.com/submit', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(payload)});
       const json = await res.json();
-      if (json.success) { inqForm.reset(); inqStatus.textContent = "Thanks — your inquiry is on its way. I'll be in touch soon."; inqStatus.className = 'form-status ok'; }
+      if (json.success) { inqForm.reset(); tried = false; RULES.forEach(([id, eid]) => { document.getElementById(id).removeAttribute('aria-invalid'); document.getElementById(eid).textContent = ''; }); inqStatus.textContent = "Thanks — your inquiry is on its way. I'll be in touch soon."; inqStatus.className = 'form-status ok'; }
       else { inqStatus.textContent = 'Something went wrong. Please email mtomam01@gmail.com directly.'; inqStatus.className = 'form-status err'; }
     } catch (e) {
       inqStatus.textContent = 'Network error. Please email mtomam01@gmail.com directly.'; inqStatus.className = 'form-status err';
