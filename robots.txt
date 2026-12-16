@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio-toma-murakawa.vercel.app/sitemap.xml
+Sitemap: https://tomamurakawa.vercel.app/sitemap.xml
