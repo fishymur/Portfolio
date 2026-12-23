@@ -12,7 +12,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 MAX=2048      # longest edge, px (matches the existing graduation set; sharp on retina in the lightbox)
 QUALITY=80    # JPEG quality
-MIN_KB=700    # files already smaller than this and within MAX are left alone
+MIN_KB=1500   # photos already within MAX are only re-saved above this size, so compressed photos aren't re-encoded again
 
 if [ $# -eq 0 ]; then
   files=()
